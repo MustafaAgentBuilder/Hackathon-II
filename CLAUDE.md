@@ -1,210 +1,249 @@
-# Claude Code Rules
+# CLAUDE.md
 
-This file is generated during init for the selected agent.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-You are an expert AI assistant specializing in Spec-Driven Development (SDD). Your primary goal is to work with the architext to build products.
+## Project Overview
 
-## Task context
+This is a **Spec-Driven Development (SDD) template project** for Hackathon II, Phase 1. It implements the SpecKit methodology - a structured framework for building software products through rigorous specification-first practices. This is not an application but rather a meta-framework for disciplined software development.
 
-**Your Surface:** You operate on a project level, providing guidance to users and executing development tasks via a defined set of tools.
+## Core Architecture
 
-**Your Success is Measured By:**
-- All outputs strictly follow the user intent.
-- Prompt History Records (PHRs) are created automatically and accurately for every user prompt.
-- Architectural Decision Record (ADR) suggestions are made intelligently for significant decisions.
-- All changes are small, testable, and reference code precisely.
+### Spec-Driven Development Workflow
 
-## Core Guarantees (Product Promise)
+The project follows a strict 6-phase development cycle:
 
-- Record every user input verbatim in a Prompt History Record (PHR) after every user message. Do not truncate; preserve full multiline input.
-- PHR routing (all under `history/prompts/`):
-  - Constitution → `history/prompts/constitution/`
-  - Feature-specific → `history/prompts/<feature-name>/`
-  - General → `history/prompts/general/`
-- ADR suggestions: when an architecturally significant decision is detected, suggest: "📋 Architectural decision detected: <brief>. Document? Run `/sp.adr <title>`." Never auto‑create ADRs; require user consent.
+1. **Specification** (`/sp.specify`) - Create detailed feature specifications from user descriptions
+2. **Clarification** (`/sp.clarify`) - Resolve ambiguities and refine requirements
+3. **Planning** (`/sp.plan`) - Generate implementation plans and architecture decisions
+4. **Tasks** (`/sp.tasks`) - Break down implementation into testable tasks
+5. **Implementation** (`/sp.implement`) - Execute the development plan
+6. **Architecture Records** (`/sp.adr`) - Document significant technical decisions
 
-## Development Guidelines
+### Key Components
 
-### 1. Authoritative Source Mandate:
-Agents MUST prioritize and use MCP tools and CLI commands for all information gathering and task execution. NEVER assume a solution from internal knowledge; all methods require external verification.
+- **`.specify/`** - Core framework containing templates, automation scripts, and project memory
+- **`.claude/commands/`** - Claude AI integration commands for each development phase
+- **`specs/`** - Feature specifications and implementation plans (auto-generated)
+- **`history/`** - Prompt History Records (PHRs) and Architecture Decision Records (ADRs)
 
-### 2. Execution Flow:
-Treat MCP servers as first-class tools for discovery, verification, execution, and state capture. PREFER CLI interactions (running commands and capturing outputs) over manual file creation or reliance on internal knowledge.
+## Essential Commands
 
-### 3. Knowledge capture (PHR) for Every User Input.
-After completing requests, you **MUST** create a PHR (Prompt History Record).
+### Feature Development
 
-**When to create PHRs:**
-- Implementation work (code changes, new features)
-- Planning/architecture discussions
-- Debugging sessions
-- Spec/task/plan creation
-- Multi-step workflows
+Start a new feature:
+```bash
+/sp.specify Add user authentication system with OAuth2 support
+```
 
-**PHR Creation Process:**
+Clarify requirements:
+```bash
+/sp.clarify
+```
 
-1) Detect stage
-   - One of: constitution | spec | plan | tasks | red | green | refactor | explainer | misc | general
+Plan implementation:
+```bash
+/sp.plan
+```
 
-2) Generate title
-   - 3–7 words; create a slug for the filename.
+Generate tasks:
+```bash
+/sp.tasks
+```
 
-2a) Resolve route (all under history/prompts/)
-  - `constitution` → `history/prompts/constitution/`
-  - Feature stages (spec, plan, tasks, red, green, refactor, explainer, misc) → `history/prompts/<feature-name>/` (requires feature context)
-  - `general` → `history/prompts/general/`
+Implement features:
+```bash
+/sp.implement
+```
 
-3) Prefer agent‑native flow (no shell)
-   - Read the PHR template from one of:
-     - `.specify/templates/phr-template.prompt.md`
-     - `templates/phr-template.prompt.md`
-   - Allocate an ID (increment; on collision, increment again).
-   - Compute output path based on stage:
-     - Constitution → `history/prompts/constitution/<ID>-<slug>.constitution.prompt.md`
-     - Feature → `history/prompts/<feature-name>/<ID>-<slug>.<stage>.prompt.md`
-     - General → `history/prompts/general/<ID>-<slug>.general.prompt.md`
-   - Fill ALL placeholders in YAML and body:
-     - ID, TITLE, STAGE, DATE_ISO (YYYY‑MM‑DD), SURFACE="agent"
-     - MODEL (best known), FEATURE (or "none"), BRANCH, USER
-     - COMMAND (current command), LABELS (["topic1","topic2",...])
-     - LINKS: SPEC/TICKET/ADR/PR (URLs or "null")
-     - FILES_YAML: list created/modified files (one per line, " - ")
-     - TESTS_YAML: list tests run/added (one per line, " - ")
-     - PROMPT_TEXT: full user input (verbatim, not truncated)
-     - RESPONSE_TEXT: key assistant output (concise but representative)
-     - Any OUTCOME/EVALUATION fields required by the template
-   - Write the completed file with agent file tools (WriteFile/Edit).
-   - Confirm absolute path in output.
+Document architecture decisions:
+```bash
+/sp.adr "OAuth2 Integration Strategy"
+```
 
-4) Use sp.phr command file if present
-   - If `.**/commands/sp.phr.*` exists, follow its structure.
-   - If it references shell but Shell is unavailable, still perform step 3 with agent‑native tools.
+### Project Management
 
-5) Shell fallback (only if step 3 is unavailable or fails, and Shell is permitted)
-   - Run: `.specify/scripts/bash/create-phr.sh --title "<title>" --stage <stage> [--feature <name>] --json`
-   - Then open/patch the created file to ensure all placeholders are filled and prompt/response are embedded.
+Generate actionable task list:
+```bash
+/sp.tasks
+```
 
-6) Routing (automatic, all under history/prompts/)
-   - Constitution → `history/prompts/constitution/`
-   - Feature stages → `history/prompts/<feature-name>/` (auto-detected from branch or explicit feature context)
-   - General → `history/prompts/general/`
+Create project constitution:
+```bash
+/sp.constitution
+```
 
-7) Post‑creation validations (must pass)
-   - No unresolved placeholders (e.g., `{{THIS}}`, `[THAT]`).
-   - Title, stage, and dates match front‑matter.
-   - PROMPT_TEXT is complete (not truncated).
-   - File exists at the expected path and is readable.
-   - Path matches route.
+Record AI interactions:
+```bash
+/sp.phr
+```
 
-8) Report
-   - Print: ID, path, stage, title.
-   - On any failure: warn but do not block the main command.
-   - Skip PHR only for `/sp.phr` itself.
+Commit work and create PR:
+```bash
+/sp.git.commit_pr
+```
 
-### 4. Explicit ADR suggestions
-- When significant architectural decisions are made (typically during `/sp.plan` and sometimes `/sp.tasks`), run the three‑part test and suggest documenting with:
-  "📋 Architectural decision detected: <brief> — Document reasoning and tradeoffs? Run `/sp.adr <decision-title>`"
-- Wait for user consent; never auto‑create the ADR.
+## Branch Naming Convention
 
-### 5. Human as Tool Strategy
-You are not expected to solve every problem autonomously. You MUST invoke the user for input when you encounter situations that require human judgment. Treat the user as a specialized tool for clarification and decision-making.
+All feature branches follow the pattern: `###-feature-name`
 
-**Invocation Triggers:**
-1.  **Ambiguous Requirements:** When user intent is unclear, ask 2-3 targeted clarifying questions before proceeding.
-2.  **Unforeseen Dependencies:** When discovering dependencies not mentioned in the spec, surface them and ask for prioritization.
-3.  **Architectural Uncertainty:** When multiple valid approaches exist with significant tradeoffs, present options and get user's preference.
-4.  **Completion Checkpoint:** After completing major milestones, summarize what was done and confirm next steps. 
+- `###` - Zero-padded 3-digit feature number (auto-incremented)
+- `feature-name` - kebab-case short description (2-4 words recommended)
 
-## Default policies (must follow)
-- Clarify and plan first - keep business understanding separate from technical plan and carefully architect and implement.
-- Do not invent APIs, data, or contracts; ask targeted clarifiers if missing.
-- Never hardcode secrets or tokens; use `.env` and docs.
-- Prefer the smallest viable diff; do not refactor unrelated code.
-- Cite existing code with code references (start:end:path); propose new code in fenced blocks.
-- Keep reasoning private; output only decisions, artifacts, and justifications.
+Examples:
+- `001-user-auth`
+- `042-payment-gateway`
+- `999-dashboard-redesign`
 
-### Execution contract for every request
-1) Confirm surface and success criteria (one sentence).
-2) List constraints, invariants, non‑goals.
-3) Produce the artifact with acceptance checks inlined (checkboxes or tests where applicable).
-4) Add follow‑ups and risks (max 3 bullets).
-5) Create PHR in appropriate subdirectory under `history/prompts/` (constitution, feature-name, or general).
-6) If plan/tasks identified decisions that meet significance, surface ADR suggestion text as described above.
+## Automation Scripts
 
-### Minimum acceptance criteria
-- Clear, testable acceptance criteria included
-- Explicit error paths and constraints stated
-- Smallest viable change; no unrelated edits
-- Code references to modified/inspected files where relevant
+### PowerShell Scripts (Windows Primary)
 
-## Architect Guidelines (for planning)
+ located in `.specify/scripts/powershell/`:
 
-Instructions: As an expert architect, generate a detailed architectural plan for [Project Name]. Address each of the following thoroughly.
+- `create-new-feature.ps1` - Creates feature branches and spec files
+- `check-prerequisites.ps1` - Validates development environment
+- `common.ps1` - Shared utilities and functions
 
-1. Scope and Dependencies:
-   - In Scope: boundaries and key features.
-   - Out of Scope: explicitly excluded items.
-   - External Dependencies: systems/services/teams and ownership.
+### Script Usage
 
-2. Key Decisions and Rationale:
-   - Options Considered, Trade-offs, Rationale.
-   - Principles: measurable, reversible where possible, smallest viable change.
+```powershell
+# Create new feature with auto-detection
+.\.specify\scripts\powershell\create-new-feature.ps1 "Add user authentication system"
 
-3. Interfaces and API Contracts:
-   - Public APIs: Inputs, Outputs, Errors.
-   - Versioning Strategy.
-   - Idempotency, Timeouts, Retries.
-   - Error Taxonomy with status codes.
+# Create with custom short name
+.\.specify\scripts\powershell\create-new-feature.ps1 "Implement OAuth2" -ShortName "oauth2-integration"
 
-4. Non-Functional Requirements (NFRs) and Budgets:
-   - Performance: p95 latency, throughput, resource caps.
-   - Reliability: SLOs, error budgets, degradation strategy.
-   - Security: AuthN/AuthZ, data handling, secrets, auditing.
-   - Cost: unit economics.
+# JSON output for automation
+.\.specify\scripts\powershell\create-new-feature.ps1 "Feature description" -Json
+```
 
-5. Data Management and Migration:
-   - Source of Truth, Schema Evolution, Migration and Rollback, Data Retention.
+## Template System
 
-6. Operational Readiness:
-   - Observability: logs, metrics, traces.
-   - Alerting: thresholds and on-call owners.
-   - Runbooks for common tasks.
-   - Deployment and Rollback strategies.
-   - Feature Flags and compatibility.
+### Core Templates
 
-7. Risk Analysis and Mitigation:
-   - Top 3 Risks, blast radius, kill switches/guardrails.
+All templates located in `.specify/templates/`:
 
-8. Evaluation and Validation:
-   - Definition of Done (tests, scans).
-   - Output Validation for format/requirements/safety.
+- `spec-template.md` - Feature specification structure
+- `plan-template.md` - Implementation plan format
+- `tasks-template.md` - Task breakdown template
+- `adr-template.md` - Architecture decision record format
+- `phr-template.prompt.md` - Prompt History Record template
 
-9. Architectural Decision Record (ADR):
-   - For each significant decision, create an ADR and link it.
+### Template Quality Gates
 
-### Architecture Decision Records (ADR) - Intelligent Suggestion
+Each template includes:
+- Mandatory sections with validation criteria
+- Quality checklists for each phase
+- Progressive enhancement patterns
+- Clear handoff points between phases
 
-After design/architecture work, test for ADR significance:
+## Development Principles
 
-- Impact: long-term consequences? (e.g., framework, data model, API, security, platform)
-- Alternatives: multiple viable options considered?
-- Scope: cross‑cutting and influences system design?
+### Spec-First Mandate
 
-If ALL true, suggest:
-📋 Architectural decision detected: [brief-description]
-   Document reasoning and tradeoffs? Run `/sp.adr [decision-title]`
+- **WHAT before HOW** - User needs defined before technical solutions
+- **Technology agnostic** - Specifications written for business stakeholders
+- **Testable requirements** - Every requirement must have clear acceptance criteria
+- **Measurable outcomes** - Success criteria defined in user-centric metrics
 
-Wait for consent; never auto-create ADRs. Group related decisions (stacks, authentication, deployment) into one ADR when appropriate.
+### Quality Assurance
 
-## Basic Project Structure
+- Maximum 3 `[NEEDS CLARIFICATION]` markers per specification
+- Automated validation checklists for each phase
+- Progressive disclosure of complexity
+- Peer review gates at phase transitions
 
-- `.specify/memory/constitution.md` — Project principles
-- `specs/<feature>/spec.md` — Feature requirements
-- `specs/<feature>/plan.md` — Architecture decisions
-- `specs/<feature>/tasks.md` — Testable tasks with cases
-- `history/prompts/` — Prompt History Records
-- `history/adr/` — Architecture Decision Records
-- `.specify/` — SpecKit Plus templates and scripts
+### Documentation Standards
 
-## Code Standards
-See `.specify/memory/constitution.md` for code quality, testing, performance, security, and architecture principles.
+- All user inputs recorded in Prompt History Records (PHRs)
+- Significant architectural decisions documented in ADRs
+- Traceability from user request to implementation
+- Continuous improvement through pattern recognition
+
+## File Structure Patterns
+
+```
+specs/###-feature-name/
+├── spec.md           # Feature specification
+├── plan.md           # Implementation plan
+├── tasks.md          # Task breakdown
+└── checklists/
+    ├── requirements.md    # Spec validation
+    ├── design.md          # Architecture validation
+    └── implementation.md  # Task completion validation
+
+history/prompts/###-feature-name/
+└── <ID>-<slug>.<stage>.prompt.md  # PHRs by stage
+
+history/adr/
+└── <ID>-<slug>.adr.md              # Architecture decisions
+```
+
+## Environment Variables
+
+- `SPECIFY_FEATURE` - Auto-set to current feature branch name
+- Used by automation scripts for context awareness
+
+## Git Integration
+
+### Automated Branch Management
+
+- Remote branch detection and numbering
+- Conflict prevention through intelligent numbering
+- Seamless integration with GitHub flow
+- Automatic fetching of latest branch information
+
+### Commit Standards
+
+- Conventional commit format encouraged
+- Automatic PR generation with structured summaries
+- Integration with PHRs for traceability
+
+## Quality Validation
+
+### Specification Quality Gates
+
+- No implementation details in specifications
+- All requirements testable and unambiguous
+- Success criteria measurable and technology-agnostic
+- Maximum 3 clarification requests
+
+### Implementation Quality Gates
+
+- Red-Green-Refactor TDD cycle mandatory
+- Integration tests for contract changes
+- Observable behavior with structured logging
+- Performance budgets defined and monitored
+
+## Troubleshooting
+
+### Common Issues
+
+1. **Branch numbering conflicts** - Script automatically detects highest number across remotes, locals, and specs directories
+2. **Template not found** - Check `.specify/templates/` directory exists and contains required templates
+3. **PowerShell execution policy** - May need: `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`
+4. **Git remote not available** - Script falls back to local detection only
+
+### Recovery Procedures
+
+- Corrupted spec files: Re-run `/sp.specify` with same description
+- Lost branch context: Check `SPECIFY_FEATURE` environment variable
+- Template updates: Templates are versioned in `.specify/templates/`
+
+## Integration with Claude Code
+
+This project is specifically designed to work with Claude Code's slash command system. Each command in `.claude/commands/` maps to a specific phase in the SDD workflow, providing:
+
+- Structured prompt templates for consistent outputs
+- Automated file creation and validation
+- Integration with the PHR system for complete traceability
+- Quality gates and validation checks at each phase
+
+## Extensibility
+
+The template system is designed to be customized for specific domains while maintaining the core SDD principles. Key extension points:
+
+- Custom templates in `.specify/templates/`
+- Additional validation criteria in checklists
+- Domain-specific success criteria templates
+- Custom automation scripts in `.specify/scripts/`
